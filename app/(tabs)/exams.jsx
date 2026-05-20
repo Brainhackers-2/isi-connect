@@ -8,9 +8,11 @@ import { Ionicons } from '@expo/vector-icons';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import * as WebBrowser from 'expo-web-browser';
 import { useExams, useExamSubjects, useExamYears } from '../../hooks/useExams';
+import { useIsAdmin } from '../../hooks/useAdmin';
 import ScreenHeader from '../../components/ui/ScreenHeader';
 import EmptyState from '../../components/ui/EmptyState';
 import Badge from '../../components/ui/Badge';
+import UploadExamModal from '../../components/admin/UploadExamModal';
 import { formatDate } from '../../utils/formatters';
 import { Colors } from '../../constants/colors';
 import { Typography } from '../../constants/typography';
@@ -85,6 +87,8 @@ export default function ExamsScreen() {
   const [subject, setSubject] = useState(null);
   const [year, setYear] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [uploadModal, setUploadModal] = useState(false);
+  const isAdmin = useIsAdmin();
 
   const { data: exams, isLoading, isError, refetch } = useExams({ subject, year: year ? parseInt(year) : undefined });
   const { data: subjects = [] } = useExamSubjects();
@@ -99,7 +103,18 @@ export default function ExamsScreen() {
   return (
     <View style={styles.root}>
       <SafeAreaView edges={['top']} style={{ backgroundColor: Colors.surface }}>
-        <ScreenHeader title="Anciens Examens" subtitle="Préparez-vous pour le succès" />
+        <ScreenHeader
+          title="Anciens Examens"
+          subtitle="Préparez-vous pour le succès"
+          rightAction={isAdmin ? (
+            <TouchableOpacity
+              style={styles.adminBtn}
+              onPress={() => setUploadModal(true)}
+            >
+              <Ionicons name="cloud-upload-outline" size={18} color={Colors.warning} />
+            </TouchableOpacity>
+          ) : null}
+        />
 
         {/* Filtres */}
         <View style={styles.filtersContainer}>
@@ -143,11 +158,18 @@ export default function ExamsScreen() {
             <EmptyState
               icon="document-text-outline"
               title="Aucun examen trouvé"
-              subtitle="Les anciens examens seront ajoutés par les administrateurs."
+              subtitle={isAdmin ? 'Appuyez sur ↑ pour uploader un examen.' : 'Les anciens examens seront ajoutés par les administrateurs.'}
+              actionLabel={isAdmin ? 'Uploader un examen' : undefined}
+              onAction={isAdmin ? () => setUploadModal(true) : undefined}
             />
           }
         />
       )}
+
+      <UploadExamModal
+        visible={uploadModal}
+        onClose={() => setUploadModal(false)}
+      />
     </View>
   );
 }
@@ -192,4 +214,9 @@ const styles = StyleSheet.create({
   examFooter: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   examDate: { fontFamily: 'Inter_400Regular', fontSize: 10, color: Colors.textMuted },
   openBtn: { padding: Spacing.xs },
+  adminBtn: {
+    width: 34, height: 34, borderRadius: 10,
+    backgroundColor: Colors.warning + '20', alignItems: 'center', justifyContent: 'center',
+    borderWidth: 1, borderColor: Colors.warning + '40',
+  },
 });

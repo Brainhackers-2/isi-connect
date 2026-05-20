@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, { FadeInDown } from 'react-native-reanimated';
@@ -6,11 +7,13 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useFeed } from '../../hooks/useFeed';
 import { useAuthStore } from '../../store/authStore';
+import { useIsAdmin } from '../../hooks/useAdmin';
 import WelcomeBanner from '../../components/feed/WelcomeBanner';
 import AnnouncementCard from '../../components/feed/AnnouncementCard';
 import DocumentCard from '../../components/feed/DocumentCard';
 import ScreenHeader from '../../components/ui/ScreenHeader';
 import EmptyState from '../../components/ui/EmptyState';
+import CreateAnnouncementModal from '../../components/admin/CreateAnnouncementModal';
 import { Colors } from '../../constants/colors';
 import { Typography } from '../../constants/typography';
 import { Spacing } from '../../constants/spacing';
@@ -32,12 +35,23 @@ export default function HomeScreen() {
   const router = useRouter();
   const { data, isLoading, isError, refetch } = useFeed();
   const profile = useAuthStore((s) => s.profile);
+  const isAdmin = useIsAdmin();
+  const [announcementModal, setAnnouncementModal] = useState(false);
+
+  const adminAction = isAdmin ? (
+    <TouchableOpacity style={styles.adminBtn} onPress={() => setAnnouncementModal(true)}>
+      <Ionicons name="megaphone-outline" size={18} color={Colors.warning} />
+    </TouchableOpacity>
+  ) : null;
 
   return (
     <View style={styles.root}>
       <SafeAreaView edges={['top']} style={styles.safeHeader}>
-
-        <ScreenHeader title="ISI Connect" subtitle="Bienvenue sur votre plateforme" />
+        <ScreenHeader
+          title="ISI Connect"
+          subtitle="Bienvenue sur votre plateforme"
+          rightAction={adminAction}
+        />
       </SafeAreaView>
 
       {isLoading ? (
@@ -111,6 +125,10 @@ export default function HomeScreen() {
           )}
         </ScrollView>
       )}
+      <CreateAnnouncementModal
+        visible={announcementModal}
+        onClose={() => setAnnouncementModal(false)}
+      />
     </View>
   );
 }
@@ -150,5 +168,10 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_600SemiBold',
     fontSize: Typography.sizes.xs,
     color: Colors.primary,
+  },
+  adminBtn: {
+    width: 34, height: 34, borderRadius: 10,
+    backgroundColor: Colors.warning + '20', alignItems: 'center', justifyContent: 'center',
+    borderWidth: 1, borderColor: Colors.warning + '40',
   },
 });
