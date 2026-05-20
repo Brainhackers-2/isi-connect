@@ -58,7 +58,7 @@ function RootLayoutContent() {
     const timeout = setTimeout(() => {
       const { isLoading } = useAuthStore.getState();
       if (isLoading) clearAuth();
-    }, 8000);
+    }, 4000);
 
     return () => {
       subscription.unsubscribe();
@@ -78,7 +78,7 @@ function RootLayoutContent() {
   useEffect(() => {
     if (!isLoading && onboardingChecked && !splashHidden.current) {
       splashHidden.current = true;
-      SplashScreen.hideAsync();
+      SplashScreen.hideAsync().catch(() => {});
     }
   }, [isLoading, onboardingChecked]);
 
