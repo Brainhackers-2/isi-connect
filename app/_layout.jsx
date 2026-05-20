@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from 'react';
-import { View, Platform } from 'react-native';
+import { View } from 'react-native';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -24,10 +24,7 @@ import { isOnboardingDone } from '../utils/storage';
 import Toast from '../components/ui/Toast';
 import { Colors } from '../constants/colors';
 
-// SplashScreen uniquement sur mobile — sur web il bloque l'affichage
-if (Platform.OS !== 'web') {
-  SplashScreen.preventAutoHideAsync();
-}
+SplashScreen.preventAutoHideAsync();
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -58,12 +55,10 @@ function RootLayoutContent() {
       }
     });
 
-    // Timeout plus court sur web (réseau local), plus long sur mobile (réseau mobile)
-    const timeoutMs = Platform.OS === 'web' ? 3000 : 8000;
     const timeout = setTimeout(() => {
       const { isLoading } = useAuthStore.getState();
       if (isLoading) clearAuth();
-    }, timeoutMs);
+    }, 8000);
 
     return () => {
       subscription.unsubscribe();
@@ -79,12 +74,11 @@ function RootLayoutContent() {
     });
   }, []);
 
-  // Cache le splash screen dès que auth + onboarding sont prêts (mobile uniquement)
+  // Cache le splash screen dès que auth + onboarding sont prêts
   useEffect(() => {
-    if (Platform.OS === 'web') return;
     if (!isLoading && onboardingChecked && !splashHidden.current) {
       splashHidden.current = true;
-      SplashScreen.hideAsync().catch(() => {});
+      SplashScreen.hideAsync();
     }
   }, [isLoading, onboardingChecked]);
 
