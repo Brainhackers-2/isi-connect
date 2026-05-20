@@ -1,11 +1,6 @@
 {
-  "buildCommand": "npm install --legacy-peer-deps && npx expo export --platform web --output-dir dist",
   "outputDirectory": "dist",
-  "framework": null,
-  "routes": [
-    { "src": "/_expo/(.*)", "dest": "/_expo/$1" },
-    { "src": "/favicon.ico", "dest": "/favicon.ico" },
-    { "handle": "filesystem" },
-    { "src": "/(.*)", "dest": "/index.html" }
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
